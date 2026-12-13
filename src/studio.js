@@ -44,7 +44,7 @@ function teacher() {
  <button data-key="s">Sound</button><button data-key="a">Answer</button><button data-key="p">Picture</button><button data-key="r">Reset</button><button data-key="escape">Finish</button></footer>
  <p>Move this window to a second display before starting full screen or recording in the editor. Only the reading board appears in built-in recordings.</p>`);
   w.document.close();
-  w.addEventListener('keydown', keys);
+  bindKeys(w);
   w.document.querySelectorAll('button').forEach(
     (b) =>
       (b.onclick = () => {

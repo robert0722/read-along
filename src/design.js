@@ -149,7 +149,7 @@ const modes = {
   Classic: 'Touch a word to toggle its outline. Leave and return to toggle it again.',
   'Follow along': 'Outline one word at a time as you move the pointer.',
   Progressive: 'Keep each word outlined as you read. Press R to start over.',
-  'Word reveal': 'Press ↓ to show one word at a time. Press ↑ to go back.',
+  'Word reveal': 'Press ↓ to show one word at a time. Press Page Up to go back.',
   Spotlight: 'Focus on one word while the rest of the sentence fades.',
   Independent: 'Hide the pointer and outlines for a quiet read.',
   'Fill in the blank': 'Hide the word selected in Game, or the last word. Press A to reveal.',

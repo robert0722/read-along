@@ -1,7 +1,11 @@
 let clock,
   cheerTimer,
   started = 0,
-  lastPointer = null;
+  lastPointer = null,
+  lastRead = -1,
+  parked = null,
+  pointerHidden = false,
+  pendingModifier = null;
 const quiet = () => mode === 'Independent' || phase >= 3;
 function resetRun(show) {
   clearInterval(clock);
@@ -11,6 +15,8 @@ function resetRun(show) {
   point = anim = null;
   answer = picture = celebrate = false;
   inside = wordAt = soundAt = -1;
+  lastRead = -1;
+  parked = null;
   reveal = count = 0;
   marked.clear();
   update();
@@ -35,15 +41,23 @@ function markAll(on) {
   soundAt = -1;
   update();
 }
-function focusWord(id, step = false, back = false) {
+function focusWord(id, step = false, back = false, single = false) {
   const b = boxes[id];
   if (!b || quiet()) return;
   const prev = point || { x: Math.max(95, b.x - 65), y: b.y + b.size * 0.285 };
-  wordAt = id;
+  const changedLine = boxes[lastRead] && boxes[lastRead].y !== b.y;
+  parked = null;
+  lastRead = wordAt = id;
   soundAt = -1;
   if (step) {
     point = { x: b.x + b.w / 2, y: b.y + b.size * (slide().blend ? 0.51 : 0.285) };
-    anim = prev ? { ...prev, time: performance.now() } : null;
+    anim = changedLine ? null : { ...prev, time: performance.now() };
+  }
+  if (single) {
+    marked = new Set([id]);
+    if (mode === 'Word reveal') reveal = id + 1;
+    update();
+    return;
   }
   switch (mode) {
     case 'Classic':
@@ -67,24 +81,42 @@ function focusWord(id, step = false, back = false) {
   }
   update();
 }
-function stepWord(delta) {
+function stepWord(delta, single = false) {
   if (!visible) {
     resetRun(true);
   }
-  if (quiet()) return;
-  const i = wordAt + delta;
+  if (quiet() || !boxes.length) return;
+  let i = parked && delta > 0 ? parked.id : wordAt + delta;
+  if (single && i >= boxes.length) i = 0;
   if (i < 0) {
     resetRun(true);
     return;
   }
   inside = -1;
-  focusWord(i, true, delta < 0);
+  focusWord(i, true, delta < 0, single);
+}
+// The OS cursor cannot be repositioned by a page. Keep the board pointer
+// parked until the physical pointer reaches the start of the intended row.
+function returnLeft() {
+  const current = parked || boxes[lastRead] || boxes[wordAt];
+  parked = (current && boxes.find((b) => b.y > current.y)) || boxes[0] || null;
+  point = { x: 83, y: parked ? parked.y - parked.size * 0.18 : 450 };
+  anim = null;
+  inside = -1;
+  redraw();
+}
+function togglePointer() {
+  pointerHidden = !pointerHidden;
+  anim = null;
+  if (!pointerHidden && !point) point = { x: 83, y: 450 };
+  redraw();
 }
 function stepSound() {
   if (!visible) resetRun(true);
   if (quiet() || !unitCount) return;
   marked.clear();
   point = anim = null;
+  parked = null;
   wordAt = inside = -1;
   reveal = boxes.length;
   soundAt = soundAt >= unitCount - 1 ? -1 : soundAt + 1;
@@ -169,6 +201,8 @@ function command(k) {
       stepWord(1);
       break;
     case 'arrowup':
+      stepWord(1, true);
+      break;
     case 'pageup':
       stepWord(-1);
       break;
@@ -206,14 +240,36 @@ function command(k) {
   }
 }
 function keys(e) {
-  if (!presenting || e.metaKey || e.altKey || e.ctrlKey) return;
+  if (!presenting || e.repeat) return;
+  pendingModifier = null;
+  if ((e.key === 'Meta' || e.key === 'Alt') && !e.ctrlKey && !e.shiftKey && !(e.altKey && e.metaKey)) {
+    pendingModifier = e.key;
+    return;
+  }
+  if (e.metaKey || e.altKey || e.ctrlKey) return;
   if (e.currentTarget === teacherWindow && e.key === ' ' && e.target.tagName === 'BUTTON') return;
   e.preventDefault();
-  if (!e.repeat) command(e.key.toLowerCase());
+  command(e.key.toLowerCase());
 }
-document.addEventListener('keydown', keys);
+function bindKeys(win) {
+  win.addEventListener('keydown', keys);
+  win.addEventListener('keyup', (e) => {
+    const key = pendingModifier;
+    pendingModifier = null;
+    if (!presenting || e.key !== key) return;
+    if (key === 'Meta') returnLeft();
+    if (key === 'Alt') togglePointer();
+  });
+  const cancel = () => {
+    pendingModifier = null;
+  };
+  win.addEventListener('blur', cancel);
+  win.addEventListener('pointerdown', cancel);
+}
+bindKeys(window);
 function move(e) {
   if (!view || (!board.contains(e.target) && !presenting)) return;
+  if (presenting && (pointerHidden || e.metaKey || e.altKey)) return;
   const bounds = board.getBoundingClientRect();
   const x = ((e.clientX - bounds.left) * 1600) / bounds.width,
     y = ((e.clientY - bounds.top) * 900) / bounds.height;
@@ -224,7 +280,15 @@ function move(e) {
     lastPointer[1] === e.clientY
   )
     return;
+  const movingRight = lastPointer && e.clientX > lastPointer[0];
   lastPointer = [e.clientX, e.clientY];
+  if (parked) {
+    const onLine = y >= parked.y1 && y <= parked.y2;
+    // Passing leftward over even the first word must not toggle it.
+    const enteringFirst = (movingRight || e.pointerType === 'touch') && x <= parked.x2;
+    if (x > 110 && !(onLine && (x < parked.x1 || enteringFirst))) return;
+    parked = null;
+  }
   point = { x, y };
   anim = null;
   redraw();
@@ -244,6 +308,7 @@ stage.onpointerdown = (e) => {
   if (e.pointerType === 'touch') move(e);
 };
 stage.onpointerleave = () => {
+  if (presenting && (parked || pointerHidden || pendingModifier)) return;
   inside = -1;
   point = anim = lastPointer = null;
   if (mode === 'Follow along' || mode === 'Spotlight') {
@@ -255,6 +320,8 @@ stage.onpointerleave = () => {
 stage.oncontextmenu = (e) => e.preventDefault();
 function start() {
   if (presenting) return;
+  pointerHidden = false;
+  pendingModifier = null;
   presenting = true;
   started = Date.now();
   stage.classList.add('show');
@@ -279,6 +346,8 @@ async function present() {
 }
 function stop() {
   if (!presenting) return;
+  pointerHidden = false;
+  pendingModifier = null;
   presenting = false;
   if (recording) endCapture();
   stage.classList.remove('show');
@@ -303,7 +372,10 @@ $('help').onclick = () => {
       [
         ['Show or hide the sentence', 'Space'],
         ['Next or previous slide', '→ / ←'],
-        ['Next or previous word', '↓ / ↑'],
+        ['Highlight just the next word', '↑'],
+        ['Step forward in the current mode', '↓'],
+        ['Jump left for the next line', '⌘ Command'],
+        ['Hide or show the pointer and pause or resume hover', '⌥ Option'],
         ['Presentation remote • step words', 'PgDn / PgUp'],
         ['Read & Recite • next stage', 'Enter'],
         ['Next sound, then blend', 'S'],

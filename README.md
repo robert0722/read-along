@@ -21,7 +21,10 @@ Open **Presenter** before starting if you have a second monitor. Move the notes 
 | --- | --- |
 | Space | Show or hide |
 | → / ← | Next / previous slide |
-| ↓ / ↑ or Page Down / Page Up | Next / previous word |
+| ⌘ Command | Park at the left of the next line, wrapping to the first line after the last. Move the mouse to the left margin or the first word to resume hover. |
+| ⌥ Option | Hide the pointer and pause hover, or restore both |
+| ↑ | Highlight just the next word, wrapping after the last word |
+| ↓ or Page Down / Page Up | Step forward in the current mode / previous word |
 | Enter | Next Read & Recite stage or next word |
 | S | Reveal another sound, then blend |
 | A / P | Toggle answer / delayed pictures |

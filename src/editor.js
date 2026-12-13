@@ -152,7 +152,7 @@ function syncLesson() {
     state.mode === 'Read & Recite'
       ? 'Enter advances each reading stage.'
       : state.mode === 'Classic'
-        ? 'Hover to toggle words or use ↓ to step through them.'
+        ? 'Hover to toggle words, or press ↑ to highlight one at a time.'
         : modes[state.mode];
   $('tip').textContent =
     'Full screen starts blank. Press Space to begin. ' +

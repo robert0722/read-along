@@ -98,6 +98,47 @@ const assert = require('node:assert/strict');
     await press('s');
     await check(() => soundAt === 1 && boxes[1].pieces[0].part === 'sh');
     await press('ArrowRight');
+    const lines = await get(() => {
+      const r = board.getBoundingClientRect();
+      return boxes.map((b) => [
+        r.x + ((b.x + b.w / 2) * r.width) / 1600,
+        r.y + ((b.y - b.size * 0.2) * r.width) / 1600,
+      ]);
+    });
+    assert.equal(lines.length, 6);
+    for (const xy of lines.slice(0, 3)) await p.mouse.move(...xy);
+    await check(() => marked.size === 3 && wordAt === 2);
+    await press('Meta+c');
+    await press('Alt+Shift');
+    await check(() => !parked && !pointerHidden);
+    await press('Meta');
+    await check(() => parked?.id === 3 && point.x < 100 && point.y > boxes[2].y && marked.size === 3);
+    await snap('parked');
+    await p.mouse.move(...lines[5]);
+    await p.mouse.move(65, lines[3][1], { steps: 24 });
+    await check(() => marked.size === 3 && wordAt === 2);
+    await p.mouse.move(...lines[3]);
+    await check(() => marked.size === 4 && wordAt === 3);
+    await press('Meta');
+    await check(() => parked?.id === 0 && point.x < 100 && marked.size === 4);
+    await press('Alt');
+    await check(() => pointerHidden);
+    for (let i = 0; i <= 6; i++) {
+      await press('ArrowUp');
+      await p.mouse.move(...lines[(i + 2) % 6]);
+      assert.deepEqual(await get(() => [...marked]), [i % 6]);
+    }
+    await snap('keyboard');
+    await press('Alt');
+    await check(() => !pointerHidden && point && wordAt === 0);
+    await press('ArrowDown');
+    await check(() => marked.size === 2 && wordAt === 1);
+    await press('PageUp');
+    await check(() => marked.size === 1 && wordAt === 0);
+    await press('r');
+    console.log(
+      'PASS safe Command return, Option hover pause, single-word Up Arrow and shortcut combinations',
+    );
     await press('a');
     await check(() => answer && boxes.filter(target).length === 2);
     await press('ArrowRight');
@@ -211,6 +252,13 @@ const assert = require('node:assert/strict');
     await click('present');
     await p.waitForFunction(() => presenting);
     await press('Space');
+    await teacher.keyboard.press('Alt');
+    await teacher.keyboard.press('ArrowUp');
+    await check(() => pointerHidden && marked.size === 1 && wordAt === 0);
+    await teacher.keyboard.press('Meta');
+    await check(() => !!parked);
+    await teacher.keyboard.press('Alt');
+    await press('r');
     await press('p');
     await press('a');
     await snap('all-features');

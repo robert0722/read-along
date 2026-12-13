@@ -345,11 +345,11 @@ function pointerAt(t) {
   return p;
 }
 function drawPointer(t) {
-  if (quiet() || !point || state.pointer === 'Invisible') return;
+  if (pointerHidden || quiet() || !point || state.pointer === 'Invisible') return;
   const p = pointerAt(t),
     kind = state.pointer,
     w = pointerSizes[state.pointerSize],
-    b = boxes[wordAt];
+    b = parked ? null : boxes[wordAt];
   ctx.save();
   ctx.shadowColor = '#17173140';
   ctx.shadowBlur = 4 * boardScale;
