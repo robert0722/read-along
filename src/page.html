@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f6fc">
+<title>Teacher Stephie • Reading Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='13' fill='%23614cee'/%3E%3Cpath d='M6 12Q16 11 23 16V39Q15 34 6 35M44 12Q34 11 27 16V39Q35 34 44 35' fill='white'/%3E%3C/svg%3E">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand"><svg viewBox="0 0 56 50" aria-hidden="true">
+   <path fill="#6a51ec" d="M2 14Q2 11 6 12Q17 12 26 19L27 47Q17 41 5 41Q2 41 2 38Z"/>
+   <path fill="#4932d1" d="M28 20Q37 13 50 13Q53 13 53 16V39Q53 42 50 42Q37 42 27 47Z"/>
+   <path fill="#9984ff" stroke="#fff" stroke-width="2.3" stroke-linejoin="round" d="M27 43Q18 36 7 36V8Q19 8 27 16Z"/>
+   <path fill="#7356f6" stroke="#fff" stroke-width="2.3" stroke-linejoin="round" d="M27 43Q35 36 47 36V8Q35 8 27 16Z"/>
+   <path fill="#ffb724" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" d="M39 0Q41 10 50 11Q41 13 39 22Q37 13 28 11Q37 10 39 0Z"/>
+   <circle cx="23" cy="5" r="3" fill="#ffb724"/></svg><div>Teacher Stephie<small>READING STUDIO</small></div></div>
+   <button id="library" class="soft">[icon:library-big]Lessons</button>
+   <input id="lessonName" aria-label="Lesson title" placeholder="Untitled lesson" maxlength="100">
+   <div class="actions">
+    <span class="saved" id="saved" role="status">[icon:circle-check]<span>Saved locally</span></span>
+    <button id="help" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">[icon:keyboard]</button>
+    <button id="teacher" aria-label="Presenter" title="Open presenter window">[icon:monitor]<span>Presenter</span></button>
+    <button id="record" aria-label="Record" title="Record a video">[icon:circle-dot]<span>Record</span></button>
+    <button id="present" class="primary">[icon:maximize]<span>Full screen</span></button>
+   </div>
+ </div>
+</header>
+<main>
+ <section class="left" aria-label="Reading board">
+  <div class="toolrow">
+   <div class="inline"><button class="mode" id="mode">[icon:book-open]<span>Classic</span>[icon:chevron-down]</button>
+   <button id="sample" class="soft">[icon:play]Try a lesson</button></div>
+   <div class="previewtools">
+    <button role="switch" aria-checked="false" id="preview">Preview highlight<span class="toggle"></span></button>
+    <button class="reset" title="Reset preview" aria-label="Reset preview" id="reset">[icon:rotate-ccw]</button>
+   </div>
+  </div>
+  <div id="stage" tabindex="-1"><div id="board"><canvas width="1600" height="900" id="scene" role="img" aria-label="Reading board"></canvas></div></div>
+  <div class="card writing">
+   <div class="inline">
+    <div class="inline"><button id="prev" title="Previous slide" aria-label="Previous slide">[icon:chevron-left]</button><button id="slides" title="See all slides">[icon:layers]<span></span>[icon:chevron-down]</button><button id="next" aria-label="Next slide" title="Next slide">[icon:chevron-right]</button></div>
+    <div class="inline"><button class="small" id="many">[icon:clipboard-paste]Paste list</button><button class="soft" id="add">[icon:plus]Add slide</button></div>
+   </div>
+   <textarea id="sentence" aria-label="Your sentence" rows="2" placeholder="Type a sentence or two…" autocapitalize="sentences" spellcheck="true"></textarea>
+   <div class="tools">
+    <button id="sounds">[icon:audio-lines]Phonics</button>
+    <button id="pictures">[icon:image]Pictures</button>
+    <button id="games">[icon:gamepad-2]Game</button>
+    <button id="notes">[icon:notebook-pen]Notes</button>
+    <button class="clear" id="clear">[icon:eraser]Clear</button>
+   </div>
+  </div>
+  <div class="hint">[icon:info]<span id="tip"></span></div>
+ </section>
+ <aside class="card">
+  <div class="sidehead"><h2>[icon:sliders-horizontal]Customize</h2><button class="soft" id="templates">[icon:palette]Templates</button></div>
+  <nav aria-label="Customize" role="tablist">
+   <button id="t-board" aria-controls="panel-board" role="tab" aria-selected="true">[icon:panels-top-left]Board</button>
+   <button id="t-text" aria-controls="panel-text" role="tab" aria-selected="false">[icon:type]Text</button>
+   <button id="t-pointer" aria-controls="panel-pointer" role="tab" aria-selected="false">[icon:mouse-pointer-2]Pointer</button>
+  </nav>
+  <div class="panel" id="panel-board" role="tabpanel" aria-labelledby="t-board">
+   <section><h3>Color themes</h3><div id="themes" class="options"></div></section>
+   <section><h3>Background color</h3><div id="bg" class="colors"></div></section>
+   <section><h3>Border style</h3><div class="options" id="borders"></div></section>
+   <section id="borderColor"><h3>Border color</h3><div id="edge" class="colors"></div></section>
+   <button id="logo" class="soft">[icon:badge-plus]Logo &amp; branding</button>
+  </div>
+  <div class="panel" id="panel-text" role="tabpanel" aria-labelledby="t-text" hidden>
+   <section><h3>Font</h3><div class="options" id="font"></div></section>
+   <section><div class="inline"><h3>Letter size</h3><button id="auto" class="small">Auto fit</button></div>
+    <div class="sizebar"><span>A</span><input type="range" min="25" max="175" step="5" aria-label="Letter size" id="size"><strong>A</strong></div><label class="tick"><input type="checkbox" id="uniform"> Match letter size across slides</label>
+   </section>
+   <section><h3>Letter color</h3><div id="ink" class="colors"></div></section>
+   <section><h3>Highlight outline</h3><div id="outline" class="colors"></div></section>
+   <section><h3>Outline thickness</h3><div id="thickness" class="options segmented"></div></section>
+  </div>
+  <div class="panel" id="panel-pointer" role="tabpanel" aria-labelledby="t-pointer" hidden>
+   <section><h3>Pointer style</h3><div id="pointer" class="options"></div></section>
+   <section><h3>Pointer size</h3><div id="pointerSize" class="options segmented"></div></section>
+   <div id="pointerDemo" aria-label="Pointer preview"><span></span></div>
+   <p class="guide">Move the pointer over the live preview to try it. Only the tip activates a word. Leave the word and return to toggle it again.</p>
+  </div>
+ </aside>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+ <div class="inline modalhead"><h2 id="modalTitle"></h2><button aria-label="Close" id="close">[icon:x]</button></div>
+ <div id="fields"></div>
+ <div class="error" role="alert" id="error"></div>
+ <div id="foot"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>/*APP*/</script>
+<!--License-->
+</body></html>

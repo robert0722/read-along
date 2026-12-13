@@ -1,0 +1,17 @@
+{
+  "name": "teacher-stephie-reading-studio",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests.cjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/fredoka": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource/andika": "5.3.1",
+    "@fontsource/literata": "5.3.1",
+    "lucide-static": "1.91.0",
+    "playwright": "1.58.2"
+  }
+}
